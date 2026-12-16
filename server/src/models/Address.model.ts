@@ -60,4 +60,4 @@ const addressSchema = new Schema({
 },{timestamps : true});
 addressSchema.index({userId : 1,isDefault : -1,createdAt :-1});
 export type AddressDocument = InferSchemaType<typeof addressSchema>;
-export const Address = mongoose.model("Address",addressSchema);
+export const Address = mongoose.model("Address",addressSchema); 

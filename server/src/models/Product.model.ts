@@ -11,7 +11,7 @@ const productSchema = new Schema({
         required : true,
         trim : true
     },
-    quantity : {
+    unit : {
         type : Number,
         default : 1,
         required : true,
@@ -70,6 +70,17 @@ const productSchema = new Schema({
         required : true,
         index : true,
         default : true
+    },
+    averageRating : {
+        type : Number,
+        min : 0,
+        default : 0,
+        max : 5
+    },
+    ratingCount : {
+        type : Number,
+        min : 0,
+        default : 0
     }
 },{timestamps : true});
 productSchema.index({isActive :1 ,category : 1});
