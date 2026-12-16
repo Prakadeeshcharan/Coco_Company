@@ -51,5 +51,5 @@ const userSchema = new Schema({
     }
 },{timestamps : true});
 
-export type userDocument = InferSchemaType<typeof userSchema>;
+export type UserDocument = InferSchemaType<typeof userSchema>;
 export const User = mongoose.model("User",userSchema);

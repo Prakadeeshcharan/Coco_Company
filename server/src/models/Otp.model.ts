@@ -32,5 +32,5 @@ const otpSchema = new Schema({
     }
 });
 
-export type otpDocument = InferSchemaType<typeof otpSchema>;
+export type OtpDocument = InferSchemaType<typeof otpSchema>;
 export const Otp = mongoose.model("Otp",otpSchema);
