@@ -10,7 +10,10 @@ const envSchema = z.object({
   JWT_REFRESH_SECRET : z.string().min(32),
   GOOGLE_CLIENT_ID : z.string().min(1),
   GOOGLE_CLIENT_SECRET : z.string().min(1),
-  GOOGLE_CLIENT_CALLBACK : z.url()
+  GOOGLE_CLIENT_CALLBACK : z.url(),
+  RESEND_API_KEY : z.string().min(1),
+  EMAIL_FROM : z.string().min(1),
+  EMAIL_VERIFY_SECRET : z.string().min(32)
 });
 
 export const env = envSchema.parse(process.env);

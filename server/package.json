@@ -27,6 +27,7 @@
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "razorpay": "^2.9.8",
+    "resend": "^6.48.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

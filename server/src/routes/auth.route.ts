@@ -1,0 +1,10 @@
+import express from "express";
+const authRouter = express.Router();
+import { sendVerificationOtp, verifyEmailOtp, register, login ,logout ,refresh } from "../controllers/auth.controller.js";
+authRouter.post("/send-verification-otp",sendVerificationOtp);
+authRouter.post("/verify-email-otp",verifyEmailOtp);
+authRouter.post("/register",register);
+authRouter.post("/login",login);
+authRouter.post("/logout",logout);
+authRouter.post("/refresh",refresh);
+export default authRouter;
