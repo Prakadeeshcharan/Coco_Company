@@ -290,3 +290,36 @@ export const refresh = async(
         next(e);
     }
 }
+
+export const userInfo = async (
+    req : Request,
+    res : Response,
+    next : NextFunction
+) : Promise<void> =>{
+    try{
+        if(!req.user){
+            res.status(401).json({
+                message : "Unauthorized"
+            });
+            return;
+        }
+        const user = await User.findById(req.user.id).select("-password").lean();
+        if(!user){
+            res.status(404).json({
+                message : "user not found"
+            });
+            return;
+        }
+        res.status(200).json({
+            message : "user details found",
+            name : user.name,
+            email : user.email,
+            role : user.role,
+            profilePicture : user.profilePicture,
+            orderCount : user.orderCount
+        });
+    }
+    catch(e){
+        next(e);
+    }
+}
