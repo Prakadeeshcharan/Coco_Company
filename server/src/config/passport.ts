@@ -36,7 +36,7 @@ passport.use(
                     profilePicture : profileUrl ? {url : profileUrl} : undefined
                 });
             }
-            return done(null,user); 
+            return done(null,{id : user._id.toString(),role : user.role}); 
         }
         catch(e){
             return done(e as Error,undefined);

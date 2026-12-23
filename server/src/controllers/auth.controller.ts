@@ -8,6 +8,7 @@ import { Otp } from "../models/Otp.model.js";
 import { z } from "zod";
 import crypto from "node:crypto";
 import { sendOtp } from "../services/email.service.js";
+import { env } from "../config/env.js";
 
 export const sendVerificationOtp = async(
     req : Request,
@@ -318,6 +319,27 @@ export const userInfo = async (
             profilePicture : user.profilePicture,
             orderCount : user.orderCount
         });
+    }
+    catch(e){
+        next(e);
+    }
+}
+
+export const googleCallback = async(
+    req : Request,
+    res : Response,
+    next : NextFunction
+) : Promise <void> =>{
+    try{
+        if(!req.user){
+            res.redirect(`${env.CLIENT_URL}/login?error=google_auth_failed`);
+            return;
+        }
+        setAuthCookies(res,{
+            id : req.user.id,
+            role : req.user.role
+        });
+        res.redirect(env.CLIENT_URL);
     }
     catch(e){
         next(e);
