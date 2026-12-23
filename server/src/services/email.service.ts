@@ -11,7 +11,7 @@ export const sendOtp = async(
     const subject = isVerify ? "Verify your Email - Coco Company" : "Reset your password - Coco Company";
     const heading = isVerify ? "Verify your Email" : "Reset your password";
     const description = isVerify ? "Please use the code below to verify your email and continue creating your Coco Company account"
-    : "Please use the code below to reset your password";
+    : "Please use the code below to reset your Coco Company account password";
     const {error} = await resend.emails.send({
         from : env.EMAIL_FROM,
         to : [to],

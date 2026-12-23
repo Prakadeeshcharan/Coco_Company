@@ -6,6 +6,11 @@ export const registerSchema = z.object({
     verificationToken : z.string().min(1)
 });
 
+export const resetPasswordSchema = z.object({
+    newPassword : z.string().min(8).max(72),
+    verificationToken : z.string().min(1)
+});
+
 export const loginSchema = z.object({
     email : z.email().trim().lowercase(),
     password : z.string().min(1)
@@ -15,7 +20,16 @@ export const sendVerificationOtpSchema = z.object({
     email :z.email().trim().lowercase()
 });
 
+export const sendResetOtpSchema = z.object({
+    email : z.email().trim().lowercase()
+});
+
 export const verifyOtpSchema = z.object({
+    email : z.email().trim().lowercase(),
+    otp : z.string().regex(/^\d{6}$/,"otp must be a 6-digit code")
+});
+
+export const resetOtpSchema = z.object({
     email : z.email().trim().lowercase(),
     otp : z.string().regex(/^\d{6}$/,"otp must be a 6-digit code")
 });

@@ -16,8 +16,7 @@ const otpSchema = new Schema({
         type : String,
         enum : [
             "verifyEmail",
-            "passwordReset",
-            "confirmOrder"
+            "passwordReset"
         ],
         required : true
     },

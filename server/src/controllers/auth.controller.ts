@@ -1,6 +1,7 @@
 import type { Response ,Request ,NextFunction } from "express";
 import bcrypt from "bcryptjs";
-import { registerSchema, loginSchema ,sendVerificationOtpSchema , verifyOtpSchema} from "../validators/auth.validator.js";
+import { registerSchema, resetPasswordSchema, loginSchema, sendVerificationOtpSchema, sendResetOtpSchema, 
+    verifyOtpSchema , resetOtpSchema} from "../validators/auth.validator.js";
 import { setAuthCookies ,clearAuthCookies ,verifyRefreshToken, signEmailToken,verifyEmailToken,
     type TokenPayload,type EmailPayload} from "../utils/jwt.js";
 import { User} from "../models/User.model.js";
@@ -27,8 +28,8 @@ export const sendVerificationOtp = async(
         const {email} = parsed.data;
         const user = await User.findOne({email}).select("_id").lean();
         if(user){
-            res.status(409).json({
-                message : "Email is already registered"
+            res.status(200).json({
+                message : "Verification code sent to the email if the email is not registered"
             });
             return;
         }
@@ -54,7 +55,59 @@ export const sendVerificationOtp = async(
             return;
         }
         res.status(200).json({
-            message : "Verification code sent"
+            message : "Verification code sent to the email if the email is not registered"
+        });
+    }
+    catch(e){
+        next(e);
+    }
+}
+
+export const sendResetOtp = async(
+    req : Request,
+    res : Response,
+    next : NextFunction
+) : Promise<void> =>{
+    try{
+        const parsed = sendResetOtpSchema.safeParse(req.body);
+        if(!parsed.success){
+            res.status(400).json({
+                message : "Validation failed",
+                errors : z.flattenError(parsed.error).fieldErrors
+            });
+            return;
+        }
+        const {email} = parsed.data;
+        const user = await User.findOne({email}).select("_id").lean();
+        if(!user){
+            res.status(200).json({
+                message : "Verification code has been sent to the email if registered"
+            });
+            return;
+        }
+        const otp = await Otp.findOne({email,purpose : "passwordReset"});
+        if(otp){
+            if(Date.now() - otp.createdAt.getTime() < 60*1000){
+                res.status(429).json({
+                    message : "Too many requests"
+                });
+                return;
+            }
+        }
+        await Otp.deleteMany({email,purpose:"passwordReset"});
+        const rawOtp = crypto.randomInt(100000,1000000).toString();
+        const hashedOtp = await bcrypt.hash(rawOtp,10);
+        const otpDoc = await Otp.create({email,otp : hashedOtp,purpose : "passwordReset",attempts : 0});
+        try{
+            await sendOtp(email,rawOtp,"passwordReset");
+        }
+        catch(e){
+            await Otp.deleteOne({_id:otpDoc._id});
+            next(e);
+            return;
+        }
+        res.status(200).json({
+            message : "Verification code has been sent to the email if registered"
         });
     }
     catch(e){
@@ -103,7 +156,7 @@ export const verifyEmailOtp = async(
             otp.attempts +=1;
             await otp.save();
             res.status(400).json({
-                message : "Invalid verification code"
+                message : "Verification code invalid or expired"
             });
             return;
         }
@@ -111,6 +164,63 @@ export const verifyEmailOtp = async(
         await Otp.deleteOne({_id : otp._id});
         res.status(200).json({
             message : "Email verification successful",
+            emailVerificationToken
+        });
+    }
+    catch(e){
+        next(e);
+    }
+}
+
+export const verifyResetOtp = async(
+    req : Request,
+    res : Response,
+    next : NextFunction
+) : Promise<void> =>{
+    try{
+        const parsed = resetOtpSchema.safeParse(req.body);
+        if(!parsed.success){
+            res.status(400).json({
+                message : "Validation failed",
+                errors : z.flattenError(parsed.error).fieldErrors
+            });
+            return;
+        }
+        const {email} = parsed.data;
+        const otp = await Otp.findOne({email,purpose : "passwordReset"});
+        if(!otp){
+            res.status(400).json({
+                message : "Verification code invalid or expired"
+            });
+            return;
+        }
+        if(Date.now()-otp.createdAt.getTime() > 5*60*1000){
+            await Otp.deleteOne({_id : otp._id});
+            res.status(400).json({
+                message : "Verification code invalid or expired"
+            });
+            return;
+        }
+        if(otp.attempts >= 5){
+            await Otp.deleteOne({_id : otp._id});
+            res.status(429).json({
+                message : "Too many attempts. pls try again later"
+            });
+            return;
+        }
+        const success = await bcrypt.compare(parsed.data.otp,otp.otp);
+        if(!success){
+            otp.attempts +=1;
+            await otp.save();
+            res.status(400).json({
+                message : "Verification code invalid or expired"
+            });
+            return;
+        }
+        const emailVerificationToken = signEmailToken({email,purpose : "passwordReset"});
+        await Otp.deleteOne({_id : otp._id});
+        res.status(200).json({
+            message : "verification successful",
             emailVerificationToken
         });
     }
@@ -168,6 +278,52 @@ export const register = async (
                 profilePicture : user.profilePicture,
                 orderCount : user.orderCount
             }
+        });
+    }
+    catch(e){
+        next(e);
+    }
+}
+
+export const resetPassword = async(
+    req : Request,
+    res : Response,
+    next : NextFunction
+) : Promise<void> =>{
+    try{
+        const parsed = resetPasswordSchema.safeParse(req.body);
+        if(!parsed.success){
+            res.status(400).json({
+                message : "Validation failed",
+                errors : z.flattenError(parsed.error).fieldErrors
+            });
+            return;
+        }
+        const {newPassword,verificationToken} = parsed.data;
+        let email;
+        try{
+            const payload : EmailPayload = verifyEmailToken(verificationToken,"passwordReset");
+            email = payload.email;
+        }
+        catch(e){
+            res.status(401).json({
+                message : "Invalid verification token"
+            });
+            return;
+        }
+        const user = await User.findOne({email});
+        if(!user){
+            res.status(404).json({
+                message : "Email is not registered. Please register first"
+            });
+            return;
+        }
+        const hashedNewPassword = await bcrypt.hash(newPassword,12);
+        user.password = hashedNewPassword;
+        await user.save();
+        clearAuthCookies(res);
+        res.status(200).json({
+            message : "Password reset successful"
         });
     }
     catch(e){
