@@ -29,8 +29,11 @@ export const listProductQuerySchema = z.object({
     limit : z.coerce.number().int().min(1).max(50).default(12)
 });
 
+export const getProductBySlugSchema = z.object({
+    slug : z.string().trim().toLowerCase()
+});
+
 export type MediaItemInput = z.infer<typeof mediaItemSchema>;
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 export type ListProductQueryInput = z.infer<typeof listProductQuerySchema>;
-
