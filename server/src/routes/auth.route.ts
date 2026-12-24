@@ -5,7 +5,7 @@ import { env } from "../config/env.js";
 import { sendVerificationOtp, verifyEmailOtp, register, sendResetOtp, verifyResetOtp, resetPassword,login ,logout ,refresh,
     userInfo, googleCallback } from "../controllers/auth.controller.js";
 import { otpSendLimiter,otpVerifyLimiter ,authLimiter } from "../middlewares/rateLimiter.middleware.js";
-import { authorize, AdminAccess } from "../middlewares/auth,middleware.js";
+import { authorize, AdminAccess } from "../middlewares/auth.middleware.js";
 
 authRouter.get("/google",
     passport.authenticate("google",{

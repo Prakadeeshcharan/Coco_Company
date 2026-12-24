@@ -13,7 +13,10 @@ const envSchema = z.object({
   GOOGLE_CLIENT_CALLBACK : z.url(),
   RESEND_API_KEY : z.string().min(1),
   EMAIL_FROM : z.string().min(1),
-  EMAIL_VERIFY_SECRET : z.string().min(32)
+  EMAIL_VERIFY_SECRET : z.string().min(32),
+  CLOUDINARY_CLOUD_NAME : z.string().min(1),
+  CLOUDINARY_API_KEY : z.string().min(1),
+  CLOUDINARY_API_SECRET : z.string().min(1)
 });
 
 export const env = envSchema.parse(process.env);
